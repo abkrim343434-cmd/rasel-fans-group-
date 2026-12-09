@@ -1910,7 +1910,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
         const memberRole=String(m.role||"").trim().toLocaleLowerCase();
         if(memberName==="abdul karim" || memberRole.includes("super admin") || memberRole.includes("সুপার অ্যাডমিন")) return false;
         if(m.approved===false) return false;
-        if(m.searchOnly && !q) return false; // show account-backed private profiles after a search is entered
+        if(m.searchOnly && !q) return true; // show all approved account-backed profiles without exposing private fields
         if(!m.searchOnly) {
           if(selectedRoleFilter==="লিডার" && !(memberRole.includes("লিডার")||memberRole.includes("সভাপতি")||memberRole.includes("অ্যাডমিন")||memberRole.includes("সহকারী"))) return false;
           if(selectedRoleFilter==="এডিটর" && !memberRole.includes("এডিটর")) return false;
@@ -2461,6 +2461,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
       const targetUid=voiceTargetUid;
       if(!currentUser||(!isSuperAdmin&&!isApprovedMember)||!targetUid||targetUid===currentUser.uid) throw new Error('আগে একজন অন্য অনুমোদিত সদস্য নির্বাচন করুন।');
       if(blockedUidSet.has(targetUid)) throw new Error('এই সদস্যকে Block করা আছে।');
+      if(!acceptedContact(targetUid)) throw new Error('ভয়েস মেসেজ পাঠানোর আগে Message Request গ্রহণ করা প্রয়োজন।');
       const target=allMembers.find(m=>m.uid===targetUid&&m.approved===true);
       if(!target) throw new Error('এই সদস্যের অনুমোদিত অ্যাকাউন্ট পাওয়া যায়নি।');
       if(!blob.size||blob.size>VOICE_MAX_BYTES) throw new Error('ভয়েস ফাইল ৫০০ KB-এর বেশি হয়েছে। ছোট করে আবার রেকর্ড করুন।');
@@ -2482,6 +2483,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
       if(!targetUid||targetUid===currentUser.uid) return alert('আগে অন্য একজন সদস্য নির্বাচন করুন।');
       voiceTargetUid=targetUid;
       if(blockedUidSet.has(targetUid)) return alert('এই সদস্যকে Block করা আছে।');
+      if(!acceptedContact(targetUid)) return alert('ভয়েস মেসেজের আগে Friend Request বা Message Request গ্রহণ করা প্রয়োজন।');
       if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder) return alert('এই ব্রাউজারে অডিও রেকর্ডিং সমর্থিত নয়। Chrome আপডেট করে HTTPS-এ চেষ্টা করুন।');
       voiceStarting=true; const button=$("recordVoiceBtn"); button.disabled=true; setVoiceStatus('মাইক্রোফোনের অনুমতি অপেক্ষা করছে...');
       try{
@@ -2571,6 +2573,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
       const targetUid=$('directChatMember').value;
       if(!targetUid||targetUid===currentUser.uid)return alert('আগে অন্য একজন অনুমোদিত সদস্য নির্বাচন করুন।');
       if(blockedUidSet.has(targetUid))return alert('এই সদস্যকে Block করা আছে।');
+      if(!acceptedContact(targetUid))return alert('অডিও কলের আগে Friend Request বা Message Request গ্রহণ করা প্রয়োজন।');
       const target=allMembers.find(m=>m.uid===targetUid&&m.approved===true);
       if(!target)return alert('নির্বাচিত অনুমোদিত সদস্য পাওয়া যায়নি।');
       if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)return alert('এই ব্রাউজারে অডিও কল সমর্থিত নয়। HTTPS-এ Chrome ব্যবহার করুন।');
