@@ -663,9 +663,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
 </section>
 <!-- Tab 4: Chat -->
 <section class="hidden" id="tab-chat"><div class="card" id="messageRequestsCard">
-  <h2>💌 Message Requests</h2><p class="hint">বন্ধু নন এমন কেউ মেসেজ করতে চাইলে আগে অনুরোধ পাঠাবেন। আপনি গ্রহণ করলে ইনবক্সে কথা বলা যাবে।</p>
-  <h3 style="font-size:.92rem;">📩 আসা অনুরোধ</h3><div id="incomingMessageRequests"><p class="hint">লগইন করলে দেখা যাবে।</p></div>
-  <h3 style="font-size:.92rem;margin-top:12px;">📤 পাঠানো অনুরোধ</h3><div id="outgoingMessageRequests"><p class="hint">এখনো কোনো অনুরোধ নেই।</p></div>
+  <h2>💌 নতুন মেসেজের অনুরোধ</h2><p class="hint">বর্তমান Firebase Rules-এ আলাদা Message Request collection অনুমোদিত নয়। তাই নতুন কারও সঙ্গে কথা শুরু করতে Friend Request পাঠান। তিনি Accept করলে Inbox থেকে সরাসরি মেসেজ করতে পারবেন। Firebase Rules পরিবর্তন করা হয়নি।</p>
 </div><div class="card" id="notificationCard">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><h2>🔔 Notification Center</h2><span class="badge" id="notificationUnread">0 নতুন</span></div>
 <div id="notificationList" style="font-size:.82rem;color:var(--muted);margin-top:8px;">নোটিফিকেশন দেখতে লগইন করুন।</div>
@@ -932,8 +930,6 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
     let isApprovedMember = false;
     let allMembers = [];
     let friendRequestCache = { incoming: [], outgoing: [] };
-    let messageRequestCache = { incoming: [], outgoing: [] };
-    let stopMessageIncoming = null, stopMessageOutgoing = null;
     let selectedRoleFilter = "ALL";
     let recaptchaVerifier = null;
     let confirmationResult = null;
@@ -1347,10 +1343,8 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
         } else {
           await deleteDoc(searchRef).catch(() => {});
         }
-        // Remove legacy profile/contact fields from the publicly readable members doc.
-        const cleanup = {};
-        ["name","country","photo","coverPhoto","bio","tiktok","role","category","email","phoneNumber","whatsapp","lastActiveAt","directorySeed"].forEach(k => { if (k in oldMember) cleanup[k] = deleteField(); });
-        if (Object.keys(cleanup).length) await updateDoc(memberRef, cleanup).catch(() => {});
+        // Keep legacy member fields intact. Privacy migration must be separately reviewed
+        // and backed up before any legacy fields are removed.
       } catch (err) {
         $("authDebug").textContent = "অ্যাকাউন্ট তথ্য সংরক্ষণে সমস্যা: " + err.message;
       }
@@ -1720,7 +1714,8 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
       }
       if (isSuperAdmin) {
         try {
-          await migrateLegacyMemberPrivacy();
+          // Do not run the legacy privacy migration automatically: it removes fields
+          // from members documents. Existing records must remain untouched.
           await seedInitialMembers();
         } catch (err) {
           $("authDebug").textContent = "সদস্য তালিকা যোগ করা যায়নি: " + err.message;
@@ -2744,7 +2739,6 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
 
     async function startFriendRequestFeature() {
       if (!currentUser || (!isSuperAdmin && !isApprovedMember)) return;
-      startMessageRequestFeature();
       await loadFriendCandidates();
       if (stopFriendIncoming) stopFriendIncoming();
       if (stopFriendOutgoing) stopFriendOutgoing();
@@ -2761,48 +2755,27 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
     function acceptedContact(uid) {
       return [...friendRequestCache.incoming, ...friendRequestCache.outgoing].some(r =>
         r.status === "accepted" && ((r.fromUid === currentUser?.uid && r.toUid === uid) || (r.toUid === currentUser?.uid && r.fromUid === uid))
-      ) || [...messageRequestCache.incoming, ...messageRequestCache.outgoing].some(r =>
-        r.status === "accepted" && ((r.fromUid === currentUser?.uid && r.toUid === uid) || (r.toUid === currentUser?.uid && r.fromUid === uid))
       );
     }
-    function renderMessageRequests() {
-      const inc=$("incomingMessageRequests"), out=$("outgoingMessageRequests");
-      if(!inc || !out) return;
-      const pendingIn=messageRequestCache.incoming.filter(r=>r.status==="pending");
-      const pendingOut=messageRequestCache.outgoing.filter(r=>r.status==="pending");
-      inc.innerHTML=pendingIn.length?pendingIn.map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:center;"><span>${escapeHtml(r.fromName||"সদস্য")} আপনাকে মেসেজ করতে চান</span><span style="display:flex;gap:5px;"><button type="button" data-message-accept="${escapeAttr(r.id)}" style="width:auto;margin:0;padding:7px 9px;">Accept</button><button type="button" class="secondary" data-message-reject="${escapeAttr(r.id)}" style="width:auto;margin:0;padding:7px 9px;">Reject</button></span></div>`).join(""):'<p class="hint">কোনো নতুন Message Request নেই।</p>';
-      out.innerHTML=pendingOut.length?pendingOut.map(r=>`<div class="hint" style="padding:8px 0;border-bottom:1px solid var(--border);">${escapeHtml(r.toName||"সদস্য")} — অপেক্ষায় আছে</div>`).join(""):'<p class="hint">আপনার পাঠানো অপেক্ষমাণ অনুরোধ নেই।</p>';
-      inc.querySelectorAll("[data-message-accept]").forEach(b=>b.addEventListener("click",()=>respondMessageRequest(b.dataset.messageAccept,"accepted")));
-      inc.querySelectorAll("[data-message-reject]").forEach(b=>b.addEventListener("click",()=>respondMessageRequest(b.dataset.messageReject,"rejected")));
-    }
-    function startMessageRequestFeature() {
-      if(!currentUser) return;
-      if(stopMessageIncoming) stopMessageIncoming();
-      if(stopMessageOutgoing) stopMessageOutgoing();
-      stopMessageIncoming=onSnapshot(query(collection(db,"messageRequests"),where("toUid","==",currentUser.uid)),snap=>{
-        messageRequestCache.incoming=snap.docs.map(d=>({id:d.id,...d.data()})); renderMessageRequests();
-      },err=>{ $("incomingMessageRequests").textContent="Message Request লোড হয়নি: "+err.message; });
-      stopMessageOutgoing=onSnapshot(query(collection(db,"messageRequests"),where("fromUid","==",currentUser.uid)),snap=>{
-        messageRequestCache.outgoing=snap.docs.map(d=>({id:d.id,...d.data()})); renderMessageRequests();
-      },err=>{ $("outgoingMessageRequests").textContent="Message Request লোড হয়নি: "+err.message; });
-    }
-    async function respondMessageRequest(id,status) {
-      const r=messageRequestCache.incoming.find(x=>x.id===id&&x.toUid===currentUser?.uid&&x.status==="pending");
-      if(!r) return;
-      try {
-        await updateDoc(doc(db,"messageRequests",id),{status,respondedAt:serverTimestamp()});
-        if(status==="accepted") await createNotification(r.fromUid,"message_request_accepted","Message Request গ্রহণ করা হয়েছে",(currentUser.displayName||"একজন সদস্য")+" আপনার Message Request গ্রহণ করেছেন।");
-        renderMessageRequests();
-      } catch(e) { alert("অনুরোধ আপডেট হয়নি: "+(e.message||e)+"। বর্তমান Firebase Rules-এ messageRequests অনুমতি না থাকলে Rules পর্যালোচনা প্রয়োজন।"); }
-    }
+    // The current Firestore Rules allow friendRequests but deny messageRequests.
+    // A first message therefore sends a normal Friend Request; chat unlocks after acceptance.
     async function sendMessageRequest(target) {
-      const prior=messageRequestCache.outgoing.find(r=>r.toUid===target.uid&&["pending","accepted"].includes(r.status));
-      if(prior) return alert(prior.status==="accepted"?"আপনার Message Request গ্রহণ করা হয়েছে। এখন মেসেজ পাঠাতে পারবেন।":"আপনার Message Request আগেই পাঠানো হয়েছে।");
-      const reverse=messageRequestCache.incoming.find(r=>r.fromUid===target.uid&&r.status==="pending");
-      if(reverse) return alert("এই সদস্য আপনাকে আগে Message Request পাঠিয়েছেন। Inbox থেকে গ্রহণ করুন।");
-      await addDoc(collection(db,"messageRequests"),{fromUid:currentUser.uid,toUid:target.uid,fromName:currentUser.displayName||currentUser.email||"সদস্য",fromPhoto:currentUser.photoURL||DEFAULT_AVATAR,toName:friendDisplayName(target),status:"pending",createdAt:serverTimestamp()});
-      await createNotification(target.uid,"message_request","নতুন Message Request",(currentUser.displayName||"একজন সদস্য")+" আপনাকে মেসেজ করতে চান।");
-      alert("Message Request পাঠানো হয়েছে। গ্রহণ করলে Inbox-এ মেসেজ করতে পারবেন।");
+      const prior=friendRequestCache.outgoing.find(r=>r.toUid===target.uid&&["pending","accepted"].includes(r.status));
+      if(prior) return alert(prior.status==="accepted"?"আপনারা ইতিমধ্যে বন্ধু। এখন মেসেজ পাঠাতে পারবেন।":"আপনার Friend Request আগেই পাঠানো হয়েছে।");
+      const reverse=friendRequestCache.incoming.find(r=>r.fromUid===target.uid&&r.status==="pending");
+      if(reverse) return alert("এই সদস্য আপনাকে আগে Friend Request পাঠিয়েছেন। Inbox-এর Incoming Request থেকে Accept করুন।");
+      await addDoc(collection(db,"friendRequests"),{
+        fromUid:currentUser.uid,
+        toUid:target.uid,
+        fromName:currentUser.displayName||currentUser.phoneNumber||currentUser.email||"সদস্য",
+        fromPhoto:currentUser.photoURL||DEFAULT_AVATAR,
+        toName:friendDisplayName(target),
+        toPhoto:target.photo||DEFAULT_AVATAR,
+        status:"pending",
+        createdAt:serverTimestamp()
+      });
+      await createNotification(target.uid,"friend_request","নতুন Friend Request",(currentUser.displayName||"একজন সদস্য")+" আপনাকে মেসেজ শুরু করার জন্য Friend Request পাঠিয়েছেন।");
+      alert("Friend Request পাঠানো হয়েছে। গ্রহণ করলে Inbox-এ মেসেজ করতে পারবেন।");
     }
 
     async function sendFriendRequest() {
