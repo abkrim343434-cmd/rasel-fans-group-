@@ -376,7 +376,14 @@
     .gallery-lightbox img { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; touch-action:pinch-zoom; }
     .gallery-lightbox-close { position:absolute; top:max(14px, env(safe-area-inset-top)); right:14px; z-index:2; border:0; border-radius:50%; width:44px; height:44px; background:#fff; color:#111; font-size:28px; line-height:1; }
     .gallery-lightbox-hint { position:absolute; bottom:max(18px, env(safe-area-inset-bottom)); left:0; right:0; text-align:center; color:#fff; font-size:13px; }
-  </style>
+      nav.bottom-nav{display:flex!important;overflow-x:auto!important;justify-content:space-between!important;gap:2px!important;scrollbar-width:none!important}
+    nav.bottom-nav::-webkit-scrollbar{display:none}
+    nav.bottom-nav .nav-btn{flex:1 0 13.7%!important;min-width:0!important;font-size:.62rem!important;padding:3px 0!important}
+    #tab-games #gameZone,#tab-games #leaderboardZone,#tab-settings .card{border-radius:18px}
+    body.rfg-compact .card{padding:10px!important;margin-bottom:9px!important}
+    body.rfg-reduce-motion *,body.rfg-reduce-motion *::before,body.rfg-reduce-motion *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    @media(min-width:600px){nav.bottom-nav .nav-btn{flex:1!important;font-size:.75rem!important}}
+</style>
 <style>
 #galleryGrid.reels-on{display:block!important;height:calc(100vh - 170px);overflow-y:auto;scroll-snap-type:y mandatory;background:#000;border-radius:14px;}
 #galleryGrid.reels-on .media-card{height:calc(100vh - 170px);scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;background:#000;margin:0 0 4px;border-radius:0;}
@@ -655,7 +662,11 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
 </div>
 </section>
 <!-- Tab 4: Chat -->
-<section class="hidden" id="tab-chat"><div class="card" id="notificationCard">
+<section class="hidden" id="tab-chat"><div class="card" id="messageRequestsCard">
+  <h2>💌 Message Requests</h2><p class="hint">বন্ধু নন এমন কেউ মেসেজ করতে চাইলে আগে অনুরোধ পাঠাবেন। আপনি গ্রহণ করলে ইনবক্সে কথা বলা যাবে।</p>
+  <h3 style="font-size:.92rem;">📩 আসা অনুরোধ</h3><div id="incomingMessageRequests"><p class="hint">লগইন করলে দেখা যাবে।</p></div>
+  <h3 style="font-size:.92rem;margin-top:12px;">📤 পাঠানো অনুরোধ</h3><div id="outgoingMessageRequests"><p class="hint">এখনো কোনো অনুরোধ নেই।</p></div>
+</div><div class="card" id="notificationCard">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><h2>🔔 Notification Center</h2><span class="badge" id="notificationUnread">0 নতুন</span></div>
 <div id="notificationList" style="font-size:.82rem;color:var(--muted);margin-top:8px;">নোটিফিকেশন দেখতে লগইন করুন।</div>
 </div><div class="card" id="duelCard"><h2>⚔️ কুইজ চ্যালেঞ্জ</h2>
@@ -718,7 +729,33 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
   <p style="font-size:.72rem;color:var(--muted);margin:10px 0 0;">নোট: অডিও রুম Jitsi Meet-এর মাধ্যমে খুলবে। রুমের লিংক যার কাছে থাকবে, সে যোগ দিতে পারবে। এটি পরীক্ষামূলক বিনামূল্যের সেবা; ১০–৩০ জনের স্থিতিশীল সংযোগ বা সব নেটওয়ার্কে কাজ করার নিশ্চয়তা নেই।</p>
 </div>
 </div>
-</section><section class="hidden" id="tab-profile"><div class="card" id="profileEditorCard" style="margin:0 0 14px;border:1px solid var(--border);">
+</section>
+<section class="hidden" id="tab-games">
+  <div class="card" style="background:linear-gradient(135deg,#101827,#253b66);color:#fff;border:0;">
+    <h2 style="color:#fff;">🎮 RFG Games</h2>
+    <p style="color:#e2e8f0;">ফ্রি ছোট গেম খেলুন, নিজের ডিভাইসে পয়েন্ট জমা করুন। কোনো টাকা বা পেমেন্ট প্রয়োজন নেই।</p>
+  </div>
+  <div id="rfgGamesMount"></div>
+</section>
+<section class="hidden" id="tab-settings">
+  <div class="card">
+    <h2>⚙️ অ্যাপ সেটিংস</h2>
+    <p class="hint">এই সেটিংস আপনার বর্তমান ডিভাইসে সেভ হবে; Firebase-এর সদস্য বা চ্যাট ডেটা বদলাবে না।</p>
+    <label for="settingsPaletteSelect" style="display:block;font-weight:700;font-size:.85rem;margin:8px 0 5px;">অ্যাপের রং</label>
+    <select id="settingsPaletteSelect"><option value="blue">নীল</option><option value="purple">বেগুনি</option><option value="green">সবুজ</option><option value="dark">ডার্ক</option></select>
+    <button class="secondary" id="settingsThemeToggleBtn" type="button">🌙 / ☀️ Light-Dark Mode</button>
+    <div style="height:1px;background:var(--border);margin:12px 0;"></div>
+    <label style="display:flex;align-items:center;gap:9px;font-size:.9rem;"><input id="rfgReduceMotion" type="checkbox" style="width:auto;margin:0;"> অ্যানিমেশন কমিয়ে দিন</label>
+    <label style="display:flex;align-items:center;gap:9px;font-size:.9rem;margin-top:12px;"><input id="rfgCompactMode" type="checkbox" style="width:auto;margin:0;"> কমপ্যাক্ট ভিউ</label>
+    <button class="secondary" id="rfgNotificationPermissionBtn" type="button" style="margin-top:14px;">🔔 নোটিফিকেশন অনুমতি চালু করুন</button>
+    <p id="rfgSettingsStatus" class="hint" aria-live="polite"></p>
+    <button id="rfgOpenProfileSettings" type="button">👤 প্রোফাইল ও প্রাইভেসি সেটিংস</button>
+    <p class="hint">WhatsApp-এর Public/Private এবং অ্যাকাউন্ট নিরাপত্তার সেটিংস Profile পেজে রয়েছে।</p>
+  </div>
+  <div class="card"><h3>🛡️ গোপনীয়তা ও নিরাপত্তা</h3><p class="hint">ব্যক্তিগত তথ্য শেয়ার করার আগে Profile-এর WhatsApp visibility যাচাই করুন। Block করা সদস্যদের তালিকা ও বিদ্যমান নিরাপত্তা নিয়ম আগের মতোই থাকবে।</p></div>
+  <div class="card"><h3>ℹ️ অ্যাপ সম্পর্কে</h3><p class="hint">RASEL FAN'S GROUP · Community App</p><p class="hint">নতুন ফিচারগুলো বিনামূল্যের ব্রাউজার ও Firebase সুবিধার সীমার মধ্যে কাজ করবে।</p></div>
+</section>
+<section class="hidden" id="tab-profile"><div class="card" id="profileEditorCard" style="margin:0 0 14px;border:1px solid var(--border);">
 <h3 style="margin-bottom:8px;">👤 আমার প্রোফাইল আপডেট</h3>
 <p class="hint" style="margin:0 0 8px;">আপনার নাম দিয়ে অন্যরা আপনাকে খুঁজতে পারবে। ছবি, দেশ, TikTok, Bio ও Cover শুধু আপনি এবং Admin দেখতে পারবেন।</p>
 <input id="profileNameInput" maxlength="100" placeholder="আপনার নাম" type="text"/>
@@ -835,7 +872,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
 </div></section>
 </div>
 <nav aria-label="প্রধান নেভিগেশন" class="bottom-nav">
-<button aria-label="Home" class="nav-btn active" data-tab="tab-home">⌂<br/>Home</button><button aria-label="Explore" class="nav-btn" data-tab="tab-members">🔍<br/>Explore</button><button aria-label="Create" class="nav-btn" data-tab="tab-gallery">Create</button><button aria-label="Inbox" class="nav-btn" data-tab="tab-chat">✉<br/>Inbox</button><button aria-label="Profile" class="nav-btn" data-tab="tab-profile">●<br/>Profile</button></nav>
+<button aria-label="Home" class="nav-btn active" data-tab="tab-home">⌂<br/>Home</button><button aria-label="Explore" class="nav-btn" data-tab="tab-members">🔍<br/>Explore</button><button aria-label="Create" class="nav-btn" data-tab="tab-gallery">＋<br/>Create</button><button aria-label="Games" class="nav-btn" data-tab="tab-games">🎮<br/>Games</button><button aria-label="Inbox" class="nav-btn" data-tab="tab-chat">✉<br/>Inbox</button><button aria-label="Profile" class="nav-btn" data-tab="tab-profile">●<br/>Profile</button><button aria-label="Settings" class="nav-btn" data-tab="tab-settings">⚙<br/>Settings</button></nav>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -895,6 +932,8 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
     let isApprovedMember = false;
     let allMembers = [];
     let friendRequestCache = { incoming: [], outgoing: [] };
+    let messageRequestCache = { incoming: [], outgoing: [] };
+    let stopMessageIncoming = null, stopMessageOutgoing = null;
     let selectedRoleFilter = "ALL";
     let recaptchaVerifier = null;
     let confirmationResult = null;
@@ -905,6 +944,8 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
     // Bring the one-to-one conversation surface forward like a modern social inbox,
     // while retaining the existing profile, group chat, friend requests and Firebase data.
     const directChatCard = document.getElementById("directChatCard");
+    const rfgGamesMount = document.getElementById("rfgGamesMount");
+    if (rfgGamesMount) ["leaderboardZone","gameZone"].forEach(id=>{const el=document.getElementById(id); if(el) rfgGamesMount.appendChild(el);});
     const chatPanel = document.getElementById("chatMemberPanel");
     const chatPanelTitle = chatPanel?.querySelector(":scope > h2");
     if (directChatCard && chatPanel && chatPanelTitle) chatPanel.insertBefore(directChatCard, chatPanelTitle.nextSibling);
@@ -1189,12 +1230,13 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
     };
 
     function openTab(tabId) {
-      const allTabs = ["tab-home", "tab-members", "tab-gallery", "tab-chat", "tab-profile"];
+      const allTabs = ["tab-home", "tab-members", "tab-gallery", "tab-games", "tab-chat", "tab-profile", "tab-settings"];
       const actualTab = allTabs.includes(tabId) ? tabId : "tab-home";
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === actualTab));
       allTabs.forEach((t) => { const el = $(t); if (el) el.classList.toggle("hidden", t !== actualTab); });
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (actualTab === "tab-gallery") setTimeout(() => $("feedComposer")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      if (actualTab === "tab-games") { const zone=$("rfgGamesMount"); if(zone && !zone.querySelector("#gameZone")) { ["leaderboardZone","gameZone"].forEach(id=>{const el=$(id); if(el) zone.appendChild(el);}); } }
     }
     document.querySelectorAll(".nav-btn").forEach((btn) => btn.addEventListener("click", () => openTab(btn.dataset.tab)));
     document.querySelectorAll("[data-open-tab]").forEach((btn) => btn.addEventListener("click", () => openTab(btn.dataset.openTab)));
@@ -1689,7 +1731,21 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
           $("authDebug").textContent = "সদস্য তালিকা যোগ করা যায়নি: " + err.message;
         }
       }
-      startMemberDirectory();
+  
+    // Local-only app preferences; does not modify Firestore data.
+    (function(){
+      const p=$("settingsPaletteSelect"), hp=$("paletteSelect"), tb=$("settingsThemeToggleBtn");
+      if(p&&hp){p.value=hp.value;p.addEventListener("change",()=>{hp.value=p.value;hp.dispatchEvent(new Event("change"));});hp.addEventListener("change",()=>{p.value=hp.value;});}
+      const sync=()=>{if(tb)tb.textContent=document.body.classList.contains("light-mode")?"🌙 ডার্ক মোড চালু করুন":"☀️ লাইট মোড চালু করুন";};
+      if(tb){sync();tb.addEventListener("click",()=>{$("themeToggleBtn")?.click();sync();});}
+      const motion=$("rfgReduceMotion"),compact=$("rfgCompactMode");
+      if(motion){motion.checked=localStorage.getItem("rfg_reduce_motion")==="1";document.body.classList.toggle("rfg-reduce-motion",motion.checked);motion.addEventListener("change",()=>{localStorage.setItem("rfg_reduce_motion",motion.checked?"1":"0");document.body.classList.toggle("rfg-reduce-motion",motion.checked);});}
+      if(compact){compact.checked=localStorage.getItem("rfg_compact_mode")==="1";document.body.classList.toggle("rfg-compact",compact.checked);compact.addEventListener("change",()=>{localStorage.setItem("rfg_compact_mode",compact.checked?"1":"0");document.body.classList.toggle("rfg-compact",compact.checked);});}
+      $("rfgNotificationPermissionBtn")?.addEventListener("click",async()=>{const el=$("rfgSettingsStatus");if(!("Notification" in window)){el.textContent="এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয়।";return;}try{const p=await Notification.requestPermission();el.textContent=p==="granted"?"নোটিফিকেশন অনুমতি চালু হয়েছে।":p==="denied"?"ব্রাউজার সেটিংস থেকে অনুমতি পরিবর্তন করতে হবে।":"অনুমতি দেওয়া হয়নি।";}catch(e){el.textContent="অনুমতি নেওয়া যায়নি: "+e.message;}});
+      $("rfgOpenProfileSettings")?.addEventListener("click",()=>openTab("tab-profile"));
+    })();
+
+    startMemberDirectory();
       $("adminPanel").classList.toggle("hidden", !isSuperAdmin);
       // Authentication/role may resolve after the gallery snapshot; refresh its controls.
       if (window.renderGalleryGrid) window.renderGalleryGrid(window.__galleryItems || []);
@@ -2375,6 +2431,11 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
       if(!text || directMessageSending) return;
       const target=allMembers.find(m=>m.uid===targetUid&&m.approved===true);
       if(!target) return alert("এই সদস্যের অনুমোদিত অ্যাকাউন্ট পাওয়া যায়নি।");
+      if (!acceptedContact(targetUid)) {
+        try { await sendMessageRequest(target); input.value=""; }
+        catch(e) { alert("Message Request পাঠানো যায়নি: "+(e.message||e)+"। Firestore Rules-এ messageRequests অনুমতি প্রয়োজন হতে পারে; Rules পরিবর্তন করা হয়নি।"); }
+        return;
+      }
       directMessageSending=true;
       sendButton.disabled=true;
       const oldLabel=sendButton.textContent;
@@ -2685,6 +2746,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
 
     async function startFriendRequestFeature() {
       if (!currentUser || (!isSuperAdmin && !isApprovedMember)) return;
+      startMessageRequestFeature();
       await loadFriendCandidates();
       if (stopFriendIncoming) stopFriendIncoming();
       if (stopFriendOutgoing) stopFriendOutgoing();
@@ -2694,6 +2756,55 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
       stopFriendOutgoing = onSnapshot(query(collection(db, "friendRequests"), where("fromUid", "==", currentUser.uid)), snap => {
         friendRequestCache.outgoing = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderFriendRequests();
       }, err => { $("friendRequestStatus").textContent = "Sent Request পড়তে সমস্যা: " + err.message; });
+    }
+
+
+    // Message Requests: a new contact must be accepted before first private message.
+    function acceptedContact(uid) {
+      return [...friendRequestCache.incoming, ...friendRequestCache.outgoing].some(r =>
+        r.status === "accepted" && ((r.fromUid === currentUser?.uid && r.toUid === uid) || (r.toUid === currentUser?.uid && r.fromUid === uid))
+      ) || [...messageRequestCache.incoming, ...messageRequestCache.outgoing].some(r =>
+        r.status === "accepted" && ((r.fromUid === currentUser?.uid && r.toUid === uid) || (r.toUid === currentUser?.uid && r.fromUid === uid))
+      );
+    }
+    function renderMessageRequests() {
+      const inc=$("incomingMessageRequests"), out=$("outgoingMessageRequests");
+      if(!inc || !out) return;
+      const pendingIn=messageRequestCache.incoming.filter(r=>r.status==="pending");
+      const pendingOut=messageRequestCache.outgoing.filter(r=>r.status==="pending");
+      inc.innerHTML=pendingIn.length?pendingIn.map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:center;"><span>${escapeHtml(r.fromName||"সদস্য")} আপনাকে মেসেজ করতে চান</span><span style="display:flex;gap:5px;"><button type="button" data-message-accept="${escapeAttr(r.id)}" style="width:auto;margin:0;padding:7px 9px;">Accept</button><button type="button" class="secondary" data-message-reject="${escapeAttr(r.id)}" style="width:auto;margin:0;padding:7px 9px;">Reject</button></span></div>`).join(""):'<p class="hint">কোনো নতুন Message Request নেই।</p>';
+      out.innerHTML=pendingOut.length?pendingOut.map(r=>`<div class="hint" style="padding:8px 0;border-bottom:1px solid var(--border);">${escapeHtml(r.toName||"সদস্য")} — অপেক্ষায় আছে</div>`).join(""):'<p class="hint">আপনার পাঠানো অপেক্ষমাণ অনুরোধ নেই।</p>';
+      inc.querySelectorAll("[data-message-accept]").forEach(b=>b.addEventListener("click",()=>respondMessageRequest(b.dataset.messageAccept,"accepted")));
+      inc.querySelectorAll("[data-message-reject]").forEach(b=>b.addEventListener("click",()=>respondMessageRequest(b.dataset.messageReject,"rejected")));
+    }
+    function startMessageRequestFeature() {
+      if(!currentUser) return;
+      if(stopMessageIncoming) stopMessageIncoming();
+      if(stopMessageOutgoing) stopMessageOutgoing();
+      stopMessageIncoming=onSnapshot(query(collection(db,"messageRequests"),where("toUid","==",currentUser.uid)),snap=>{
+        messageRequestCache.incoming=snap.docs.map(d=>({id:d.id,...d.data()})); renderMessageRequests();
+      },err=>{ $("incomingMessageRequests").textContent="Message Request লোড হয়নি: "+err.message; });
+      stopMessageOutgoing=onSnapshot(query(collection(db,"messageRequests"),where("fromUid","==",currentUser.uid)),snap=>{
+        messageRequestCache.outgoing=snap.docs.map(d=>({id:d.id,...d.data()})); renderMessageRequests();
+      },err=>{ $("outgoingMessageRequests").textContent="Message Request লোড হয়নি: "+err.message; });
+    }
+    async function respondMessageRequest(id,status) {
+      const r=messageRequestCache.incoming.find(x=>x.id===id&&x.toUid===currentUser?.uid&&x.status==="pending");
+      if(!r) return;
+      try {
+        await updateDoc(doc(db,"messageRequests",id),{status,respondedAt:serverTimestamp()});
+        if(status==="accepted") await createNotification(r.fromUid,"message_request_accepted","Message Request গ্রহণ করা হয়েছে",(currentUser.displayName||"একজন সদস্য")+" আপনার Message Request গ্রহণ করেছেন।");
+        renderMessageRequests();
+      } catch(e) { alert("অনুরোধ আপডেট হয়নি: "+(e.message||e)+"। বর্তমান Firebase Rules-এ messageRequests অনুমতি না থাকলে Rules পর্যালোচনা প্রয়োজন।"); }
+    }
+    async function sendMessageRequest(target) {
+      const prior=messageRequestCache.outgoing.find(r=>r.toUid===target.uid&&["pending","accepted"].includes(r.status));
+      if(prior) return alert(prior.status==="accepted"?"আপনার Message Request গ্রহণ করা হয়েছে। এখন মেসেজ পাঠাতে পারবেন।":"আপনার Message Request আগেই পাঠানো হয়েছে।");
+      const reverse=messageRequestCache.incoming.find(r=>r.fromUid===target.uid&&r.status==="pending");
+      if(reverse) return alert("এই সদস্য আপনাকে আগে Message Request পাঠিয়েছেন। Inbox থেকে গ্রহণ করুন।");
+      await addDoc(collection(db,"messageRequests"),{fromUid:currentUser.uid,toUid:target.uid,fromName:currentUser.displayName||currentUser.email||"সদস্য",fromPhoto:currentUser.photoURL||DEFAULT_AVATAR,toName:friendDisplayName(target),status:"pending",createdAt:serverTimestamp()});
+      await createNotification(target.uid,"message_request","নতুন Message Request",(currentUser.displayName||"একজন সদস্য")+" আপনাকে মেসেজ করতে চান।");
+      alert("Message Request পাঠানো হয়েছে। গ্রহণ করলে Inbox-এ মেসেজ করতে পারবেন।");
     }
 
     async function sendFriendRequest() {
