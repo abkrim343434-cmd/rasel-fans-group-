@@ -2423,7 +2423,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
       if(!target) return alert("এই সদস্যের অনুমোদিত অ্যাকাউন্ট পাওয়া যায়নি।");
       if (!acceptedContact(targetUid)) {
         try { await sendMessageRequest(target); input.value=""; }
-        catch(e) { alert("Message Request পাঠানো যায়নি: "+(e.message||e)+"। Firestore Rules-এ messageRequests অনুমতি প্রয়োজন হতে পারে; Rules পরিবর্তন করা হয়নি।"); }
+        catch(e) { alert("Friend Request পাঠানো যায়নি: "+(e.message||e)); }
         return;
       }
       directMessageSending=true;
