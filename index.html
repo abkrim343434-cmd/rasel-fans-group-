@@ -1263,25 +1263,20 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
     });
 
     async function seedInitialMembers() {
-      const keepIds = new Set(INITIAL_MEMBERS.map((m) => `directory_${m.id}`));
-      const current = await getDocs(collection(db, "members"));
-      for (const oldDoc of current.docs) {
-        const oldData = oldDoc.data();
-        if (oldData.directorySeed === true && oldData.seedSource === "initial" && !keepIds.has(oldDoc.id)) {
-          await deleteDoc(oldDoc.ref);
-        }
-      }
+      // Preserve every existing directory record. Seed only records that do not exist;
+      // never delete obsolete entries or overwrite member edits on later admin logins.
       for (const member of INITIAL_MEMBERS) {
         const memberRef = doc(db, "members", `directory_${member.id}`);
+        const existing = await getDoc(memberRef);
+        if (existing.exists()) continue;
         const { id, ...memberData } = member;
         await setDoc(memberRef, {
           ...memberData,
           approved: true,
           directorySeed: true,
           seedSource: "initial",
-          updatedAt: serverTimestamp(),
           createdAt: serverTimestamp()
-        }, { merge: true });
+        });
       }
     }
 
