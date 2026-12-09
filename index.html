@@ -1350,55 +1350,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
       }
     }
 
-    async function migrateLegacyMemberPrivacy() {
-      if (!isSuperAdmin) return;
-      const snap = await getDocs(collection(db, "members"));
-      for (const memberDoc of snap.docs) {
-        const data = memberDoc.data();
-        if (!data.uid) {
-          if (data.directorySeed !== true) await updateDoc(memberDoc.ref, { directorySeed: true });
-          continue;
-        }
-        const uid = data.uid;
-        const privateRef = doc(db, "privateUsers", uid);
-        const privateSnap = await getDoc(privateRef);
-        const existingPrivate = privateSnap.exists() ? privateSnap.data() : {};
-        const oldProfile = existingPrivate.profile && typeof existingPrivate.profile === "object" ? existingPrivate.profile : {};
-        const profile = {
-          name: oldProfile.name || data.name || "গ্রুপ সদস্য",
-          country: oldProfile.country || data.country || "",
-          photo: oldProfile.photo || data.photo || DEFAULT_AVATAR,
-          coverPhoto: oldProfile.coverPhoto || data.coverPhoto || "",
-          bio: oldProfile.bio || data.bio || "",
-          tiktok: oldProfile.tiktok || data.tiktok || "",
-          role: oldProfile.role || data.role || "গ্রুপ সদস্য",
-          category: oldProfile.category || data.category || "Normal"
-        };
-        const whatsapp = existingPrivate.whatsapp || data.whatsapp || "";
-        const whatsappVisibility = existingPrivate.whatsappVisibility === "public" ? "public" : "private";
-        await setDoc(privateRef, {
-          uid,
-          email: existingPrivate.email || data.email || null,
-          phoneNumber: existingPrivate.phoneNumber || data.phoneNumber || null,
-          whatsapp,
-          whatsappVisibility,
-          profile,
-          approved: data.approved === true || existingPrivate.approved === true,
-          migratedAt: serverTimestamp()
-        }, { merge: true });
-        const approved = data.approved === true || existingPrivate.approved === true;
-        if (approved && profile.name && !String(profile.role||"").toLowerCase().includes("super admin") && !String(profile.role||"").includes("সুপার অ্যাডমিন")) {
-          const searchData={uid,name:profile.name,normalizedName:profile.name.toLocaleLowerCase(),approved:true,updatedAt:serverTimestamp()};
-          if(whatsappVisibility==="public"&&whatsapp) searchData.whatsapp=whatsapp; else searchData.whatsapp=deleteField();
-          await setDoc(doc(db, "publicMemberSearch", uid), searchData, { merge: true });
-        } else {
-          await deleteDoc(doc(db, "publicMemberSearch", uid)).catch(() => {});
-        }
-        const cleanup = {};
-        ["name","country","photo","coverPhoto","bio","tiktok","role","category","email","phoneNumber","whatsapp","lastActiveAt","directorySeed"].forEach(k => { if (k in data) cleanup[k] = deleteField(); });
-        if (Object.keys(cleanup).length) await updateDoc(memberDoc.ref, cleanup);
-      }
-    }
+    // Legacy privacy migration intentionally removed: it deleted fields from member documents.
 
     let adminReportUnsubscribe = null;
     let adminPostCountUnsubscribe = null;
