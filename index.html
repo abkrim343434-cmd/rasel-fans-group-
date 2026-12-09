@@ -11,8 +11,8 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <link href="./manifest.webmanifest" rel="manifest"/>
-<link href="./icons/icon-192.png" rel="icon" sizes="192x192" type="image/png"/>
-<link href="./icons/icon-192.png" rel="apple-touch-icon"/>
+<link href="./icon-192.png" rel="icon" sizes="192x192" type="image/png"/>
+<link href="./icon-192.png" rel="apple-touch-icon"/>
 <style>
     /* LAST release: open directly on the Home screen; no welcome splash. */
     #welcomeSplash { display: none !important; }
@@ -484,7 +484,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
   </script>
 <header>
 <div class="brand">
-<img alt="Rasel Fan's Group" src="./icons/icon-192.png"/>
+<img alt="Rasel Fan's Group" src="./icon-192.png"/>
 <div>
 <h1>Rasel Fan's Group</h1>
 <div class="badge" id="userStatus">Guest Mode</div>
@@ -552,7 +552,7 @@ body[data-palette="dark"]{--ui-bg:#10151e;--ui-surface:#1a2230;--ui-surface-2:#2
 <!-- Tab 2: Members -->
 <section class="hidden" id="tab-members"><div class="hero-banner">
 <div class="hero-top">
-<img alt="Group Logo" src="./icons/icon-192.png"/>
+<img alt="Group Logo" src="./icon-192.png"/>
 <div>
 <h2>Rasel Fan's Group</h2>
 <p>দেশ ও প্রবাসের সকল ভালোবাসার সদস্যদের অফিশিয়াল কমিউনিটি অ্যাপ।</p>
@@ -3103,8 +3103,8 @@ $("duelList")?.addEventListener("click", async (ev) => {
 
       window.addEventListener("load", async () => {
         try {
-          const registration = await navigator.serviceWorker.register("/sw.js", {
-            scope: "/",
+          const registration = await navigator.serviceWorker.register("./sw.js", {
+            scope: "./",
             updateViaCache: "none"
           });
           // Ask Netlify for the current worker now, rather than waiting for the
@@ -3284,7 +3284,7 @@ $("duelList")?.addEventListener("click", async (ev) => {
     });
     share.addEventListener('click',async()=>{
       if(!currentLiveRoomUrl)return;
-      const text='Rasel Fan's Group লাইভ অডিও রুমে যোগ দিন: '+currentLiveRoomUrl;
+      const text="Rasel Fan's Group লাইভ অডিও রুমে যোগ দিন: "+currentLiveRoomUrl;
       try{if(navigator.share){await navigator.share({title:'লাইভ অডিও রুম',text,url:currentLiveRoomUrl});}
       else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);status.textContent='রুমের লিংক কপি হয়েছে। WhatsApp/Messenger-এ পাঠান।';}
       else{window.prompt('এই লিংকটি কপি করে বন্ধুদের পাঠান:',currentLiveRoomUrl);}}
