@@ -1,8 +1,11 @@
-name: Deploy Rasel Fans Group to GitHub Pages
+name: Deploy Raseljoy BD to GitHub Pages
 
 on:
   push:
     branches: [main]
+    paths:
+      - "rasel-fans-group-updated.zip"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -23,12 +26,32 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Extract release package
+        run: |
+          test -s rasel-fans-group-updated.zip
+          mkdir -p /tmp/rasel-release site
+          unzip -q rasel-fans-group-updated.zip -d /tmp/rasel-release
+          cp -a /tmp/rasel-release/rasel-fans-group-main/raseljoy-bd/. site/
+          rm -f site/firestore.rules
+      - name: Validate app
+        run: |
+          node --input-type=module --check < site/app.js
+          node --input-type=module --check < site/member-data.js
+          node --check site/sw.js
+          test -s site/index.html
+          test -s site/logo.svg
+          test -s site/banner.jpg
+          test -s site/group-logo.jpg
+          node -e "JSON.parse(require('fs').readFileSync('site/manifest.webmanifest','utf8'))"
+          test "$(grep -c '  {name:' site/member-data.js)" -eq 18
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ./site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
